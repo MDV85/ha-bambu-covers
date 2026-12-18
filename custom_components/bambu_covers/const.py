@@ -1,0 +1,9 @@
+"""Константы Bambu Covers."""
+DOMAIN = "bambu_covers"
+CONF_IMAGE = "image_entity"
+CONF_TASK = "task_entity"
+CONF_KEEP = "keep"
+DEFAULT_KEEP = 50
+URL_BASE = "/bambu_covers"
+DIR_NAME = "bambu_covers"
+SIGNAL_UPDATE = "bambu_covers_update_{}"

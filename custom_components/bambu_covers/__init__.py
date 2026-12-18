@@ -1,0 +1,157 @@
+"""Bambu Covers: сохраняет обложки моделей Bambu Lab и хранит последние N штук."""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import logging
+import os
+import shutil
+import time
+
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_state_change_event
+
+from .const import (
+    CONF_IMAGE,
+    CONF_KEEP,
+    CONF_TASK,
+    DEFAULT_KEEP,
+    DIR_NAME,
+    DOMAIN,
+    SIGNAL_UPDATE,
+    URL_BASE,
+)
+
+_LOGGER = logging.getLogger(__name__)
+PLATFORMS = [Platform.SENSOR]
+BAD = {"unknown", "unavailable", "none", ""}
+DELAY = 5
+
+
+def _dir(hass: HomeAssistant) -> str:
+    return hass.config.path(DIR_NAME)
+
+
+def _read_index(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _save(folder: str, name: str, data: bytes, keep: int) -> dict:
+    os.makedirs(folder, exist_ok=True)
+    fn = hashlib.sha1(name.encode("utf-8")).hexdigest()[:16] + ".png"
+    with open(os.path.join(folder, fn), "wb") as fh:
+        fh.write(data)
+    ip = os.path.join(folder, "index.json")
+    idx = _read_index(ip)
+    idx[name] = {"f": fn, "t": int(time.time())}
+    return _prune_write(folder, idx, keep)
+
+
+def _prune_write(folder: str, idx: dict, keep: int) -> dict:
+    items = sorted(idx.items(), key=lambda kv: kv[1].get("t", 0), reverse=True)
+    kept = dict(items[:keep])
+    used = {v.get("f") for v in kept.values()}
+    for _, v in items[keep:]:
+        f = v.get("f")
+        if f and f not in used:
+            try:
+                os.remove(os.path.join(folder, f))
+            except OSError:
+                pass
+    ip = os.path.join(folder, "index.json")
+    tmp = ip + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(kept, fh, ensure_ascii=False)
+    os.replace(tmp, ip)
+    return kept
+
+
+async def _get_image(hass: HomeAssistant, entity_id: str) -> bytes | None:
+    comp = hass.data.get("image")
+    ent = comp.get_entity(entity_id) if comp is not None else None
+    if ent is None:
+        return None
+    try:
+        return await ent.async_image()
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("Не удалось получить обложку %s: %s", entity_id, err)
+        return None
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Запуск записи интеграции."""
+    folder = _dir(hass)
+    await hass.async_add_executor_job(os.makedirs, folder, 0o755, True)
+
+    store = hass.data.setdefault(DOMAIN, {})
+    if not store.get("_static"):
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(URL_BASE, folder, False)]
+        )
+        store["_static"] = True
+
+    image_id = entry.data[CONF_IMAGE]
+    task_id = entry.data[CONF_TASK]
+
+    def keep() -> int:
+        return int(entry.options.get(CONF_KEEP, entry.data.get(CONF_KEEP, DEFAULT_KEEP)))
+
+    state = {"index": await hass.async_add_executor_job(_read_index, os.path.join(folder, "index.json")), "last": None}
+    store[entry.entry_id] = state
+
+    async def capture(_now=None) -> None:
+        await asyncio.sleep(DELAY)
+        task = hass.states.get(task_id)
+        img = hass.states.get(image_id)
+        if task is None or img is None or str(task.state).lower() in BAD or str(img.state).lower() in BAD:
+            return
+        sig = f"{task.state}|{img.state}"
+        if sig == state["last"]:
+            return
+        data = await _get_image(hass, image_id)
+        if not data or len(data) < 100:
+            return
+        state["last"] = sig
+        state["index"] = await hass.async_add_executor_job(_save, folder, str(task.state).strip(), data, keep())
+        async_dispatcher_send(hass, SIGNAL_UPDATE.format(entry.entry_id))
+
+    @callback
+    def on_change(event: Event) -> None:
+        entry.async_create_background_task(hass, capture(), "bambu_covers_capture")
+
+    entry.async_on_unload(async_track_state_change_event(hass, [image_id], on_change))
+    entry.async_on_unload(entry.add_update_listener(_options_updated))
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_create_background_task(hass, capture(), "bambu_covers_capture")
+    return True
+
+
+async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    st = hass.data[DOMAIN].get(entry.entry_id)
+    if st is not None:
+        k = int(entry.options.get(CONF_KEEP, DEFAULT_KEEP))
+        st["index"] = await hass.async_add_executor_job(_prune_write, _dir(hass), dict(st["index"]), k)
+        async_dispatcher_send(hass, SIGNAL_UPDATE.format(entry.entry_id))
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if ok:
+        hass.data[DOMAIN].pop(entry.entry_id, None)
+    return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """При удалении интеграции стираем все сохранённые обложки."""
+    await hass.async_add_executor_job(shutil.rmtree, _dir(hass), True)
