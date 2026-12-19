@@ -7,7 +7,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import CONF_IMAGE, CONF_KEEP, CONF_TASK, DEFAULT_KEEP, DOMAIN
+from .const import CONF_IMAGE, CONF_KEEP, CONF_TASK, CONF_WEIGHT, DEFAULT_KEEP, DOMAIN
 
 KEEP_SEL = selector.NumberSelector(
     selector.NumberSelectorConfig(min=1, max=500, step=1, mode=selector.NumberSelectorMode.BOX)
@@ -23,12 +23,29 @@ class BambuCoversFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             user_input[CONF_KEEP] = int(user_input[CONF_KEEP])
             return self.async_create_entry(title="Bambu Covers", data=user_input)
+        img = next((e for e in self.hass.states.async_entity_ids("image") if e.endswith("_cover_image")), None)
+        task = weight = None
+        if img:
+            base = img[len("image."): -len("_cover_image")]
+            if self.hass.states.get(f"sensor.{base}_task_name"):
+                task = f"sensor.{base}_task_name"
+            if self.hass.states.get(f"sensor.{base}_print_weight"):
+                weight = f"sensor.{base}_print_weight"
+
+        def ent(key, default, dom, req=True):
+            mk = vol.Required if req else vol.Optional
+            k = mk(key, description={"suggested_value": default}) if default else mk(key)
+            return k, selector.EntitySelector(selector.EntitySelectorConfig(domain=dom))
+
         schema = vol.Schema(
-            {
-                vol.Required(CONF_IMAGE): selector.EntitySelector(selector.EntitySelectorConfig(domain="image")),
-                vol.Required(CONF_TASK): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
-                vol.Required(CONF_KEEP, default=DEFAULT_KEEP): KEEP_SEL,
-            }
+            dict(
+                [
+                    ent(CONF_IMAGE, img, "image"),
+                    ent(CONF_TASK, task, "sensor"),
+                    ent(CONF_WEIGHT, weight, "sensor", False),
+                    (vol.Required(CONF_KEEP, default=DEFAULT_KEEP), KEEP_SEL),
+                ]
+            )
         )
         return self.async_show_form(step_id="user", data_schema=schema)
 

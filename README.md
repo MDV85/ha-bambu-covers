@@ -45,6 +45,7 @@
 - **На всіх пристроях:** картинки лежать на сервері і доступні за адресою `/bambu_covers/...`.
 - **Без зайвого:** не потрібні скрипти, автоматизації чи правки `configuration.yaml`.
 - **Чисте видалення:** разом з інтеграцією стирається і папка з усіма картинками.
+- **Окрема картинка для кожної пластини:** обкладинка запам’ятовується за назвою і вагою друку, тому пластини одного проєкту не плутаються.
 - **Свій значок** для світлої і темної теми.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-hacs.png" height="42" alt="Встановлення через HACS"></h3>
@@ -68,7 +69,9 @@
 
 ```js
 const covers = states['sensor.bambu_covers'].attributes.covers;
-// { "Lamp": "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000" }
+// { "Lamp|73": "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000",
+//   "Lamp":    "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000" }
+const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 ```
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-options.png" height="42" alt="Параметри"></h3>
@@ -77,13 +80,14 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 |---|---|
 | Обкладинка моделі | Сутність `image` з інтеграції Bambu Lab |
 | Назва завдання | Сутність `sensor` з назвою поточного друку |
+| Вага друку | Сутність `sensor` з вагою друку (необов’язково, знаходиться сама) |
 | Скільки зберігати | Скільки останніх картинок тримати (1–500, за замовчуванням 50) |
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-limits.png" height="42" alt="Обмеження"></h3>
 
 - Потрібен Home Assistant 2026.3 або новіший.
 - Зберігаються тільки нові друки: старих картинок Home Assistant не зберігає.
-- Друки з однаковою назвою мають одну спільну картинку.
+- Друки з однаковою назвою і вагою мають одну спільну картинку.
 
 ---
 
@@ -98,6 +102,7 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 - **На всех устройствах:** картинки лежат на сервере и доступны по адресу `/bambu_covers/...`.
 - **Без лишнего:** не нужны скрипты, автоматизации и правки `configuration.yaml`.
 - **Чистое удаление:** вместе с интеграцией стирается и папка со всеми картинками.
+- **Отдельная картинка для каждой пластины:** обложка запоминается по названию и весу печати, поэтому пластины одного проекта не путаются.
 - **Свой значок** для светлой и тёмной темы.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-hacs.png" height="42" alt="Установка через HACS"></h3>
@@ -121,7 +126,9 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 
 ```js
 const covers = states['sensor.bambu_covers'].attributes.covers;
-// { "Lamp": "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000" }
+// { "Lamp|73": "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000",
+//   "Lamp":    "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000" }
+const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 ```
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-options.png" height="42" alt="Параметры"></h3>
@@ -130,13 +137,14 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 |---|---|
 | Обложка модели | Сущность `image` из интеграции Bambu Lab |
 | Название задания | Сущность `sensor` с названием текущей печати |
+| Вес печати | Сущность `sensor` с весом печати (необязательно, находится сама) |
 | Сколько хранить | Сколько последних картинок держать (1–500, по умолчанию 50) |
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-limits.png" height="42" alt="Ограничения"></h3>
 
 - Нужен Home Assistant 2026.3 или новее.
 - Сохраняются только новые печати: старые картинки Home Assistant не хранит.
-- Печати с одинаковым названием делят одну картинку.
+- Печати с одинаковым названием и весом делят одну картинку.
 
 ---
 
@@ -151,6 +159,7 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 - **On every device:** pictures are stored on the server and served at `/bambu_covers/...`.
 - **Nothing extra:** no scripts, automations or `configuration.yaml` edits.
 - **Clean removal:** deleting the integration also deletes the folder with all pictures.
+- **A separate picture for every plate:** the cover is stored by print name and weight, so plates of one project don't get mixed up.
 - **Own icon** for light and dark themes.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-hacs.png" height="42" alt="Installation via HACS"></h3>
@@ -174,7 +183,9 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 
 ```js
 const covers = states['sensor.bambu_covers'].attributes.covers;
-// { "Lamp": "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000" }
+// { "Lamp|73": "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000",
+//   "Lamp":    "/bambu_covers/ab12cd34ef56ab78.png?v=1766000000" }
+const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 ```
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-options.png" height="42" alt="Options"></h3>
@@ -183,13 +194,14 @@ const covers = states['sensor.bambu_covers'].attributes.covers;
 |---|---|
 | Model cover | The `image` entity from the Bambu Lab integration |
 | Task name | The `sensor` entity with the current print name |
+| Print weight | The `sensor` entity with the print weight (optional, found automatically) |
 | How many to keep | How many recent pictures to keep (1–500, default 50) |
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-limits.png" height="42" alt="Limitations"></h3>
 
 - Requires Home Assistant 2026.3 or newer.
 - Only new prints are saved: Home Assistant does not keep older pictures.
-- Prints with the same name share one picture.
+- Prints with the same name and weight share one picture.
 
 ---
 

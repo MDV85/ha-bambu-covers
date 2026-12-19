@@ -20,6 +20,7 @@ from .const import (
     CONF_IMAGE,
     CONF_KEEP,
     CONF_TASK,
+    CONF_WEIGHT,
     DEFAULT_KEEP,
     DIR_NAME,
     DOMAIN,
@@ -46,24 +47,57 @@ def _read_index(path: str) -> dict:
         return {}
 
 
-def _save(folder: str, name: str, data: bytes, keep: int) -> dict:
+def weight_entity(data: dict) -> str:
+    """Датчик веса: из настроек или рядом с датчиком названия задания."""
+    w = data.get(CONF_WEIGHT)
+    if w:
+        return w
+    t = str(data.get(CONF_TASK, ""))
+    return t[: -len("_task_name")] + "_print_weight" if t.endswith("_task_name") else ""
+
+
+def make_keys(name: str, weight) -> list[str]:
+    """Ключ «название|вес» (если вес известен) и запасной ключ по названию."""
+    keys = []
+    try:
+        w = round(float(weight))
+    except (TypeError, ValueError):
+        w = 0
+    if w > 0:
+        keys.append(f"{name}|{w}")
+    keys.append(name)
+    return keys
+
+
+def _save(folder: str, keys: list[str], data: bytes, keep: int) -> dict:
     os.makedirs(folder, exist_ok=True)
-    fn = hashlib.sha1(name.encode("utf-8")).hexdigest()[:16] + ".png"
+    fn = hashlib.sha1(keys[0].encode("utf-8")).hexdigest()[:16] + ".png"
     with open(os.path.join(folder, fn), "wb") as fh:
         fh.write(data)
-    ip = os.path.join(folder, "index.json")
-    idx = _read_index(ip)
-    idx[name] = {"f": fn, "t": int(time.time())}
-    return _prune_write(folder, idx, keep)
+    idx = _read_index(os.path.join(folder, "index.json"))
+    old = dict(idx)
+    now = int(time.time())
+    for k in keys:
+        idx[k] = {"f": fn, "t": now}
+    return _prune_write(folder, idx, keep, old)
 
 
-def _prune_write(folder: str, idx: dict, keep: int) -> dict:
-    items = sorted(idx.items(), key=lambda kv: kv[1].get("t", 0), reverse=True)
-    kept = dict(items[:keep])
-    used = {v.get("f") for v in kept.values()}
-    for _, v in items[keep:]:
+def files_of(idx: dict) -> list[str]:
+    """Файлы картинок от новых к старым, без повторов."""
+    out = []
+    for _, v in sorted(idx.items(), key=lambda kv: kv[1].get("t", 0), reverse=True):
         f = v.get("f")
-        if f and f not in used:
+        if f and f not in out:
+            out.append(f)
+    return out
+
+
+def _prune_write(folder: str, idx: dict, keep: int, old: dict | None = None) -> dict:
+    keepf = set(files_of(idx)[:keep])
+    kept = {k: v for k, v in idx.items() if v.get("f") in keepf}
+    before = {v.get("f") for v in list((old or {}).values()) + list(idx.values())}
+    for f in before - keepf:
+        if f:
             try:
                 os.remove(os.path.join(folder, f))
             except OSError:
@@ -102,6 +136,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     image_id = entry.data[CONF_IMAGE]
     task_id = entry.data[CONF_TASK]
+    weight_id = weight_entity(entry.data)
 
     def keep() -> int:
         return int(entry.options.get(CONF_KEEP, entry.data.get(CONF_KEEP, DEFAULT_KEEP)))
@@ -115,21 +150,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         img = hass.states.get(image_id)
         if task is None or img is None or str(task.state).lower() in BAD or str(img.state).lower() in BAD:
             return
-        sig = f"{task.state}|{img.state}"
+        wst = hass.states.get(weight_id) if weight_id else None
+        keys = make_keys(str(task.state).strip(), wst.state if wst is not None else None)
+        sig = f"{keys[0]}|{img.state}"
         if sig == state["last"]:
             return
         data = await _get_image(hass, image_id)
         if not data or len(data) < 100:
             return
         state["last"] = sig
-        state["index"] = await hass.async_add_executor_job(_save, folder, str(task.state).strip(), data, keep())
+        state["index"] = await hass.async_add_executor_job(_save, folder, keys, data, keep())
         async_dispatcher_send(hass, SIGNAL_UPDATE.format(entry.entry_id))
 
     @callback
     def on_change(event: Event) -> None:
         entry.async_create_background_task(hass, capture(), "bambu_covers_capture")
 
-    entry.async_on_unload(async_track_state_change_event(hass, [image_id], on_change))
+    entry.async_on_unload(async_track_state_change_event(hass, [e for e in (image_id, weight_id) if e], on_change))
     entry.async_on_unload(entry.add_update_listener(_options_updated))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

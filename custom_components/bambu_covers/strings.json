@@ -7,17 +7,22 @@
         "data": {
           "image_entity": "Обложка модели (image)",
           "task_entity": "Название задания (sensor)",
+          "weight_entity": "Вес печати (sensor)",
           "keep": "Сколько последних картинок хранить"
         }
       }
     },
-    "abort": { "single_instance_allowed": "Интеграция уже добавлена." }
+    "abort": {
+      "single_instance_allowed": "Интеграция уже добавлена."
+    }
   },
   "options": {
     "step": {
       "init": {
         "title": "Bambu Covers",
-        "data": { "keep": "Сколько последних картинок хранить" }
+        "data": {
+          "keep": "Сколько последних картинок хранить"
+        }
       }
     }
   }

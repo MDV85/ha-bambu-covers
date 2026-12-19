@@ -2,6 +2,7 @@
 DOMAIN = "bambu_covers"
 CONF_IMAGE = "image_entity"
 CONF_TASK = "task_entity"
+CONF_WEIGHT = "weight_entity"
 CONF_KEEP = "keep"
 DEFAULT_KEEP = 50
 URL_BASE = "/bambu_covers"

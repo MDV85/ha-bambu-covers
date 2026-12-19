@@ -7,6 +7,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from . import files_of
 from .const import DOMAIN, SIGNAL_UPDATE, URL_BASE
 
 
@@ -30,7 +31,7 @@ class CoversSensor(SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return len(self._idx())
+        return len(files_of(self._idx()))
 
     @property
     def extra_state_attributes(self) -> dict:
