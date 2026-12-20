@@ -10,10 +10,21 @@
           "weight_entity": "Вага друку (sensor)",
           "keep": "Скільки останніх картинок зберігати"
         }
+      },
+      "reconfigure": {
+        "title": "Bambu Covers",
+        "description": "Змінити вибрані сутності без видалення інтеграції.",
+        "data": {
+          "image_entity": "Обкладинка моделі (image)",
+          "task_entity": "Назва завдання (sensor)",
+          "weight_entity": "Вага друку (sensor)",
+          "keep": "Скільки останніх картинок зберігати"
+        }
       }
     },
     "abort": {
-      "single_instance_allowed": "Інтеграцію вже додано."
+      "single_instance_allowed": "Інтеграцію вже додано.",
+      "reconfigure_successful": "Налаштування оновлено."
     }
   },
   "options": {
@@ -24,6 +35,12 @@
           "keep": "Скільки останніх картинок зберігати"
         }
       }
+    }
+  },
+  "services": {
+    "clear": {
+      "name": "Очистити обкладинки",
+      "description": "Видаляє всі збережені обкладинки."
     }
   }
 }

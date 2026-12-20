@@ -10,10 +10,21 @@
           "weight_entity": "Print weight (sensor)",
           "keep": "How many recent pictures to keep"
         }
+      },
+      "reconfigure": {
+        "title": "Bambu Covers",
+        "description": "Change the selected entities without removing the integration.",
+        "data": {
+          "image_entity": "Model cover (image)",
+          "task_entity": "Task name (sensor)",
+          "weight_entity": "Print weight (sensor)",
+          "keep": "How many recent pictures to keep"
+        }
       }
     },
     "abort": {
-      "single_instance_allowed": "The integration is already added."
+      "single_instance_allowed": "The integration is already added.",
+      "reconfigure_successful": "Settings updated."
     }
   },
   "options": {
@@ -24,6 +35,12 @@
           "keep": "How many recent pictures to keep"
         }
       }
+    }
+  },
+  "services": {
+    "clear": {
+      "name": "Clear covers",
+      "description": "Deletes all saved cover images."
     }
   }
 }

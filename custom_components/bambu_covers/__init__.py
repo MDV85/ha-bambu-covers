@@ -47,6 +47,25 @@ def _read_index(path: str) -> dict:
         return {}
 
 
+def _clear_files(folder: str) -> None:
+    """Удалить все картинки и очистить индекс."""
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return
+    for fn in names:
+        if fn.endswith(".png"):
+            try:
+                os.remove(os.path.join(folder, fn))
+            except OSError:
+                pass
+    ip = os.path.join(folder, "index.json")
+    tmp = ip + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump({}, fh)
+    os.replace(tmp, ip)
+
+
 def weight_entity(data: dict) -> str:
     """Датчик веса: из настроек или рядом с датчиком названия задания."""
     w = data.get(CONF_WEIGHT)
@@ -76,7 +95,7 @@ def _save(folder: str, keys: list[str], data: bytes, keep: int) -> dict:
         fh.write(data)
     idx = _read_index(os.path.join(folder, "index.json"))
     old = dict(idx)
-    now = int(time.time())
+    now = time.time()
     for k in keys:
         idx[k] = {"f": fn, "t": now}
     return _prune_write(folder, idx, keep, old)
@@ -134,6 +153,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         store["_static"] = True
 
+    if not store.get("_service"):
+        async def _clear(call) -> None:
+            await hass.async_add_executor_job(_clear_files, _dir(hass))
+            for eid, st in store.items():
+                if isinstance(st, dict) and "index" in st:
+                    st["index"] = {}
+                    st["last"] = None
+                    async_dispatcher_send(hass, SIGNAL_UPDATE.format(eid))
+
+        hass.services.async_register(DOMAIN, "clear", _clear)
+        store["_service"] = True
+
     image_id = entry.data[CONF_IMAGE]
     task_id = entry.data[CONF_TASK]
     weight_id = weight_entity(entry.data)
@@ -185,7 +216,11 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
-        hass.data[DOMAIN].pop(entry.entry_id, None)
+        store = hass.data[DOMAIN]
+        store.pop(entry.entry_id, None)
+        if not any(isinstance(v, dict) and "index" in v for v in store.values()):
+            if store.pop("_service", False):
+                hass.services.async_remove(DOMAIN, "clear")
     return ok
 
 

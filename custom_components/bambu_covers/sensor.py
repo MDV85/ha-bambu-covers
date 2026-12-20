@@ -20,7 +20,7 @@ class CoversSensor(SensorEntity):
     _attr_name = "Bambu Covers"
     _attr_icon = "mdi:image-multiple"
     _attr_native_unit_of_measurement = "шт."
-    _unrecorded_attributes = frozenset({"covers"})
+    _unrecorded_attributes = frozenset({"covers", "latest"})
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self._entry = entry
@@ -35,13 +35,18 @@ class CoversSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        return {
-            "covers": {
-                name: f"{URL_BASE}/{v['f']}?v={v.get('t', 0)}"
-                for name, v in self._idx().items()
-                if v.get("f")
-            }
+        idx = self._idx()
+        covers = {
+            name: f"{URL_BASE}/{v['f']}?v={int(v.get('t', 0))}"
+            for name, v in idx.items()
+            if v.get("f")
         }
+        latest = None
+        valid = [(n, v) for n, v in idx.items() if v.get("f")]
+        if valid:
+            name, v = max(valid, key=lambda kv: kv[1].get("t", 0))
+            latest = f"{URL_BASE}/{v['f']}?v={int(v.get('t', 0))}"
+        return {"latest": latest, "covers": covers}
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(

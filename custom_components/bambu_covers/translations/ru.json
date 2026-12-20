@@ -10,10 +10,21 @@
           "weight_entity": "Вес печати (sensor)",
           "keep": "Сколько последних картинок хранить"
         }
+      },
+      "reconfigure": {
+        "title": "Bambu Covers",
+        "description": "Изменить выбранные сущности без удаления интеграции.",
+        "data": {
+          "image_entity": "Обложка модели (image)",
+          "task_entity": "Название задания (sensor)",
+          "weight_entity": "Вес печати (sensor)",
+          "keep": "Сколько последних картинок хранить"
+        }
       }
     },
     "abort": {
-      "single_instance_allowed": "Интеграция уже добавлена."
+      "single_instance_allowed": "Интеграция уже добавлена.",
+      "reconfigure_successful": "Настройки обновлены."
     }
   },
   "options": {
@@ -24,6 +35,12 @@
           "keep": "Сколько последних картинок хранить"
         }
       }
+    }
+  },
+  "services": {
+    "clear": {
+      "name": "Очистить обложки",
+      "description": "Удаляет все сохранённые обложки."
     }
   }
 }

@@ -41,7 +41,9 @@
 
 - **Обкладинка кожного друку:** під час нового друку інтеграція бере картинку моделі прямо з Home Assistant і зберігає її.
 - **Останні N картинок:** за замовчуванням 50, зайві видаляються самі. Кількість змінюється в налаштуваннях інтеграції.
-- **Датчик `sensor.bambu_covers`:** у стані кількість картинок, в атрибуті `covers` список «назва завдання → посилання на картинку».
+- **Датчик `sensor.bambu_covers`:** у стані кількість картинок, в атрибуті `covers` список «назва завдання → посилання на картинку», а в атрибуті `latest` — посилання на найсвіжішу обкладинку.
+- **Сервіс `bambu_covers.clear`:** видаляє всі збережені обкладинки з інтерфейсу.
+- **Перенастроювання:** кнопка «Налаштувати» дозволяє змінити вибрані сутності без видалення інтеграції.
 - **На всіх пристроях:** картинки лежать на сервері і доступні за адресою `/bambu_covers/...`.
 - **Без зайвого:** не потрібні скрипти, автоматизації чи правки `configuration.yaml`.
 - **Чисте видалення:** разом з інтеграцією стирається і папка з усіма картинками.
@@ -104,7 +106,9 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 
 - **Обложка каждой печати:** при новой печати интеграция берёт картинку модели прямо из Home Assistant и сохраняет её.
 - **Последние N картинок:** по умолчанию 50, лишние удаляются сами. Количество меняется в настройках интеграции.
-- **Датчик `sensor.bambu_covers`:** в состоянии количество картинок, в атрибуте `covers` список «название задания → ссылка на картинку».
+- **Датчик `sensor.bambu_covers`:** в состоянии количество картинок, в атрибуте `covers` список «название задания → ссылка на картинку», а в атрибуте `latest` — ссылка на самую свежую обложку.
+- **Сервис `bambu_covers.clear`:** удаляет все сохранённые обложки из интерфейса.
+- **Перенастройка:** кнопка «Настроить» позволяет изменить выбранные сущности без удаления интеграции.
 - **На всех устройствах:** картинки лежат на сервере и доступны по адресу `/bambu_covers/...`.
 - **Без лишнего:** не нужны скрипты, автоматизации и правки `configuration.yaml`.
 - **Чистое удаление:** вместе с интеграцией стирается и папка со всеми картинками.
@@ -167,7 +171,9 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 
 - **A cover for every print:** on each new print the integration takes the model picture straight from Home Assistant and saves it.
 - **Last N pictures:** 50 by default, older ones are removed automatically. The number can be changed in the integration options.
-- **`sensor.bambu_covers`:** the state is the number of pictures, the `covers` attribute maps task name → picture URL.
+- **`sensor.bambu_covers`:** the state is the number of pictures, the `covers` attribute maps task name → picture URL, and the `latest` attribute links to the newest cover.
+- **`bambu_covers.clear` service:** deletes all saved covers from the UI.
+- **Reconfigure:** the "Configure" button lets you change the selected entities without removing the integration.
 - **On every device:** pictures are stored on the server and served at `/bambu_covers/...`.
 - **Nothing extra:** no scripts, automations or `configuration.yaml` edits.
 - **Clean removal:** deleting the integration also deletes the folder with all pictures.

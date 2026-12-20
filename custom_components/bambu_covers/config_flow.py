@@ -14,6 +14,26 @@ KEEP_SEL = selector.NumberSelector(
 )
 
 
+def _schema(image=None, task=None, weight=None, keep=DEFAULT_KEEP):
+    """Схема формы с подставленными значениями по умолчанию."""
+
+    def ent(key, default, dom, req=True):
+        mk = vol.Required if req else vol.Optional
+        k = mk(key, description={"suggested_value": default}) if default else mk(key)
+        return k, selector.EntitySelector(selector.EntitySelectorConfig(domain=dom))
+
+    return vol.Schema(
+        dict(
+            [
+                ent(CONF_IMAGE, image, "image"),
+                ent(CONF_TASK, task, "sensor"),
+                ent(CONF_WEIGHT, weight, "sensor", False),
+                (vol.Required(CONF_KEEP, default=keep), KEEP_SEL),
+            ]
+        )
+    )
+
+
 class BambuCoversFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -31,23 +51,22 @@ class BambuCoversFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 task = f"sensor.{base}_task_name"
             if self.hass.states.get(f"sensor.{base}_print_weight"):
                 weight = f"sensor.{base}_print_weight"
+        return self.async_show_form(step_id="user", data_schema=_schema(img, task, weight))
 
-        def ent(key, default, dom, req=True):
-            mk = vol.Required if req else vol.Optional
-            k = mk(key, description={"suggested_value": default}) if default else mk(key)
-            return k, selector.EntitySelector(selector.EntitySelectorConfig(domain=dom))
-
-        schema = vol.Schema(
-            dict(
-                [
-                    ent(CONF_IMAGE, img, "image"),
-                    ent(CONF_TASK, task, "sensor"),
-                    ent(CONF_WEIGHT, weight, "sensor", False),
-                    (vol.Required(CONF_KEEP, default=DEFAULT_KEEP), KEEP_SEL),
-                ]
-            )
+    async def async_step_reconfigure(self, user_input=None):
+        """Поменять выбранные сущности, не удаляя интеграцию."""
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            user_input[CONF_KEEP] = int(user_input[CONF_KEEP])
+            return self.async_update_reload_and_abort(entry, data=user_input)
+        d = entry.data
+        schema = _schema(
+            d.get(CONF_IMAGE),
+            d.get(CONF_TASK),
+            d.get(CONF_WEIGHT),
+            int(entry.options.get(CONF_KEEP, d.get(CONF_KEEP, DEFAULT_KEEP))),
         )
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(step_id="reconfigure", data_schema=schema)
 
     @staticmethod
     @callback
