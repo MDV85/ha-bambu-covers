@@ -3,17 +3,17 @@
     "step": {
       "user": {
         "title": "Bambu Covers",
-        "description": "Сохраняет обложки моделей с принтера Bambu Lab. При удалении интеграции все сохранённые картинки стираются.",
+        "description": "Saves model cover images from your Bambu Lab printer. Removing the integration deletes all saved pictures.",
         "data": {
-          "image_entity": "Обложка модели (image)",
-          "task_entity": "Название задания (sensor)",
-          "weight_entity": "Вес печати (sensor)",
-          "keep": "Сколько последних картинок хранить"
+          "image_entity": "Model cover (image)",
+          "task_entity": "Task name (sensor)",
+          "weight_entity": "Print weight (sensor)",
+          "keep": "How many recent pictures to keep"
         }
       }
     },
     "abort": {
-      "single_instance_allowed": "Интеграция уже добавлена."
+      "single_instance_allowed": "The integration is already added."
     }
   },
   "options": {
@@ -21,7 +21,7 @@
       "init": {
         "title": "Bambu Covers",
         "data": {
-          "keep": "Сколько последних картинок хранить"
+          "keep": "How many recent pictures to keep"
         }
       }
     }
