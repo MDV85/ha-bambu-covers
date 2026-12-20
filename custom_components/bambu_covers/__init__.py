@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import time
 
@@ -75,17 +76,88 @@ def weight_entity(data: dict) -> str:
     return t[: -len("_task_name")] + "_print_weight" if t.endswith("_task_name") else ""
 
 
+_EXT_RE = re.compile(r"\.(?:gcode\.)?3mf$|\.gcode$", re.IGNORECASE)
+
+
+def _norm(name: str) -> str:
+    """Канонизировать название задания.
+
+    Принтер отдаёт имя непостоянно (то «Lamp», то «Lamp.3mf», то с хвостовым
+    «_»), из-за чего одна модель попадала в индекс под несколькими ключами и
+    часть обложек не находилась. Приводим к единому виду: убираем расширение
+    (.3mf/.gcode.3mf/.gcode), «_» → пробел, схлопываем пробелы.
+    """
+    s = _EXT_RE.sub("", str(name))
+    s = re.sub(r"_+", " ", s)
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
+
+
+def _norm_key(key: str) -> str:
+    """Канонизировать ключ индекса, сохранив суффикс «|вес»."""
+    name, sep, w = str(key).rpartition("|")
+    if sep and w.isdigit():
+        nm = _norm(name)
+        return f"{nm}|{w}" if nm else ""
+    return _norm(key)
+
+
 def make_keys(name: str, weight) -> list[str]:
     """Ключ «название|вес» (если вес известен) и запасной ключ по названию."""
+    nm = _norm(name)
+    if not nm:
+        return []
     keys = []
     try:
         w = round(float(weight))
     except (TypeError, ValueError):
         w = 0
     if w > 0:
-        keys.append(f"{name}|{w}")
-    keys.append(name)
+        keys.append(f"{nm}|{w}")
+    keys.append(nm)
     return keys
+
+
+def _migrate_index(folder: str) -> dict:
+    """Разово привести старый индекс к нормализованным ключам.
+
+    Схлопывает дубли одной модели (при коллизии ключа оставляем свежую запись)
+    и удаляет осиротевшие файлы картинок. Идемпотентно: на уже нормализованном
+    индексе ничего не пишет.
+    """
+    ip = os.path.join(folder, "index.json")
+    idx = _read_index(ip)
+    if not idx:
+        return idx
+    newidx: dict = {}
+    changed = False
+    for k, v in idx.items():
+        nk = _norm_key(k)
+        if not nk:
+            changed = True
+            continue
+        if nk != k:
+            changed = True
+        cur = newidx.get(nk)
+        if cur is None or v.get("t", 0) >= cur.get("t", 0):
+            newidx[nk] = v
+    if not changed:
+        return idx
+    keepf = {v.get("f") for v in newidx.values() if v.get("f")}
+    try:
+        for fn in os.listdir(folder):
+            if fn.endswith(".png") and fn not in keepf:
+                try:
+                    os.remove(os.path.join(folder, fn))
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    tmp = ip + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(newidx, fh, ensure_ascii=False)
+    os.replace(tmp, ip)
+    return newidx
 
 
 def _save(folder: str, keys: list[str], data: bytes, keep: int) -> dict:
@@ -172,6 +244,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     def keep() -> int:
         return int(entry.options.get(CONF_KEEP, entry.data.get(CONF_KEEP, DEFAULT_KEEP)))
 
+    if not store.get("_migrated"):
+        await hass.async_add_executor_job(_migrate_index, folder)
+        store["_migrated"] = True
+
     state = {"index": await hass.async_add_executor_job(_read_index, os.path.join(folder, "index.json")), "last": None}
     store[entry.entry_id] = state
 
@@ -183,6 +259,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             return
         wst = hass.states.get(weight_id) if weight_id else None
         keys = make_keys(str(task.state).strip(), wst.state if wst is not None else None)
+        if not keys:
+            return
         sig = f"{keys[0]}|{img.state}"
         if sig == state["last"]:
             return
