@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz/"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg" alt="Marketplace Custom"></a>
   <a href="https://github.com/MDV85/ha-bambu-covers/releases"><img src="https://img.shields.io/github/v/release/MDV85/ha-bambu-covers" alt="Release"></a>
   <img src="https://img.shields.io/github/license/MDV85/ha-bambu-covers" alt="License">
 </p>
@@ -48,9 +48,9 @@
 - **Окрема картинка для кожної пластини:** обкладинка запам’ятовується за назвою і вагою друку, тому пластини одного проєкту не плутаються.
 - **Свій значок** для світлої і темної теми.
 
-<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-hacs.png" height="42" alt="Встановлення через HACS"></h3>
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-market.png" height="42" alt="Встановлення через Marketplace"></h3>
 
-1. HACS → ⋮ → **Користувацькі репозиторії**.
+1. Marketplace → ⋮ → **Користувацькі репозиторії**.
 2. URL `https://github.com/MDV85/ha-bambu-covers`, категорія **Integration** → **Додати**.
 3. Знайдіть **Bambu Covers** → **Завантажити**.
 4. Перезапустіть Home Assistant.
@@ -105,9 +105,9 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 - **Отдельная картинка для каждой пластины:** обложка запоминается по названию и весу печати, поэтому пластины одного проекта не путаются.
 - **Свой значок** для светлой и тёмной темы.
 
-<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-hacs.png" height="42" alt="Установка через HACS"></h3>
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-market.png" height="42" alt="Установка через Marketplace"></h3>
 
-1. HACS → ⋮ → **Пользовательские репозитории**.
+1. Marketplace → ⋮ → **Пользовательские репозитории**.
 2. URL `https://github.com/MDV85/ha-bambu-covers`, категория **Integration** → **Добавить**.
 3. Найдите **Bambu Covers** → **Скачать**.
 4. Перезапустите Home Assistant.
@@ -162,9 +162,9 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 - **A separate picture for every plate:** the cover is stored by print name and weight, so plates of one project don't get mixed up.
 - **Own icon** for light and dark themes.
 
-<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-hacs.png" height="42" alt="Installation via HACS"></h3>
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-market.png" height="42" alt="Installation via Marketplace"></h3>
 
-1. HACS → ⋮ → **Custom repositories**.
+1. Marketplace → ⋮ → **Custom repositories**.
 2. URL `https://github.com/MDV85/ha-bambu-covers`, category **Integration** → **Add**.
 3. Find **Bambu Covers** → **Download**.
 4. Restart Home Assistant.
