@@ -83,6 +83,12 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 | Вага друку | Сутність `sensor` з вагою друку (необов’язково, знаходиться сама) |
 | Скільки зберігати | Скільки останніх картинок тримати (1–500, за замовчуванням 50) |
 
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-remove.png" height="42" alt="Видалення"></h3>
+
+1. Налаштування → Пристрої та служби → **Bambu Covers** → ⋮ → **Видалити**.
+2. Папка `/config/bambu_covers` з усіма картинками стирається автоматично.
+3. За бажанням приберіть репозиторій з Marketplace: Marketplace → **Bambu Covers** → ⋮ → **Видалити**.
+
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ua-limits.png" height="42" alt="Обмеження"></h3>
 
 - Потрібен Home Assistant 2026.3 або новіший.
@@ -140,6 +146,12 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 | Вес печати | Сущность `sensor` с весом печати (необязательно, находится сама) |
 | Сколько хранить | Сколько последних картинок держать (1–500, по умолчанию 50) |
 
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-remove.png" height="42" alt="Удаление"></h3>
+
+1. Настройки → Устройства и службы → **Bambu Covers** → ⋮ → **Удалить**.
+2. Папка `/config/bambu_covers` со всеми картинками стирается автоматически.
+3. При желании уберите репозиторий из Marketplace: Marketplace → **Bambu Covers** → ⋮ → **Удалить**.
+
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-ru-limits.png" height="42" alt="Ограничения"></h3>
 
 - Нужен Home Assistant 2026.3 или новее.
@@ -196,6 +208,12 @@ const pic = covers[name + '|' + Math.round(weight)] || covers[name];
 | Task name | The `sensor` entity with the current print name |
 | Print weight | The `sensor` entity with the print weight (optional, found automatically) |
 | How many to keep | How many recent pictures to keep (1–500, default 50) |
+
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-remove.png" height="42" alt="Removal"></h3>
+
+1. Settings → Devices & Services → **Bambu Covers** → ⋮ → **Delete**.
+2. The `/config/bambu_covers` folder with all pictures is deleted automatically.
+3. Optionally remove the repository from Marketplace: Marketplace → **Bambu Covers** → ⋮ → **Remove**.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-bambu-covers/main/images/h-en-limits.png" height="42" alt="Limitations"></h3>
 
